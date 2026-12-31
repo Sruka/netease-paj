@@ -50,11 +50,10 @@
     const DEFAULT_GAME_ID = "ma75";
     // ── 决战！平安京（本地改版）────────────────────────────
     // game id g78 已核实（Naptila/netease-ios channel_catalog: g78 包名 com.netease.moba）。
-    // sign_key 未公开：留空时若 uni_sauth 请求不带 X-Client-Sign（旧版 MPay），
-    // 直接改写 platform 不重签名；若带签名且 key 为空则透传并通知（无法伪造签名）。
-    // 拿到 key 后填到这里即可走与官方六款相同的重签名路径。
+    // sign_key 已从官服 APK assets/netease_data 的 JF_LOG_KEY 解出（UNISDK_SERVER_KEY 替换表解码），
+    // 走与官方六款相同的重签名路径；脚本会先验原签名，验不过透传。
     const PAJ_GAME_ID = "g78";
-    const PAJ_SIGN_KEY = "";
+    const PAJ_SIGN_KEY = "CXDS3WlfYNmX4JNdFDzN8kE9-_ZD2yUD";
     const PAJ_DEFAULT_OFFICIAL = true; // 平安京默认官服安卓，面板里可切回官服iOS
     const SCRIPT_VERSION = "2.2.0-paj1";
     const PLATFORM_ID = "loon";
