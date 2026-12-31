@@ -7345,6 +7345,32 @@
         const unsignedOk = !gameProfile.sign_key && !signKeyName;
         if (!unsignedOk && (!signKeyName || !HEX_SHA256_RE.test(origSign) ||
             hmacSha256Hex(gameProfile.sign_key, signPrefix + $request.body + gasSuffix) !== origSign.toLowerCase())) {
+            // 实验路径：g78 带签名但无 sign_key 时请求原样透传，
+            // 只在响应里回填 PLATFORM=ad + SAUTH_JSON(platform=ad)。
+            // 服务端会话仍按 iOS 签发，游戏服是否认 props 待实测。
+            if (pathGameId === PAJ_GAME_ID && !gameProfile.sign_key && signKeyName &&
+                payload.platform === "ios" && payload.login_channel === "netease") {
+                const st0 = loadState();
+                const gs0 = getGameState(st0, pathGameId);
+                if ((gs0.activeMode || "ios") === "official") {
+                    const seed = Object.assign({}, payload, { platform: "ad", source_platform: "ad" });
+                    delete seed.hostid;
+                    delete seed.sdklog;
+                    writeTransientSlot(planKey, {
+                        ts: Date.now(),
+                        kind: "official",
+                        gameId: pathGameId,
+                        uid: String(payload.sdkuid || ""),
+                        sessionToken: String(payload.sessionid || ""),
+                        seedObj: seed,
+                        seedJson: JSON.stringify(seed),
+                        injectPlatformProp: true,
+                        useSimulatorBridge: false,
+                    });
+                    log("uni_sauth paj_resp_only_plan", pathGameId);
+                    return doneOnce({});
+                }
+            }
             if (!gameProfile.sign_key && signKeyName) {
                 notify("决战平安京", "uni_sauth 带签名但 sign_key 未配置，已透传", pathGameId);
             }
